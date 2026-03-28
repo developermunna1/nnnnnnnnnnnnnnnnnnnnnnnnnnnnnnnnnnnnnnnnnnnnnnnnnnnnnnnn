@@ -15,7 +15,7 @@ import ssl
 import random
 
 REMOTE_HOST = "https://hitchkr.replit.app"
-PORT = 8080
+PORT = 5000
 STATIC_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Your Telegram Bot Token
