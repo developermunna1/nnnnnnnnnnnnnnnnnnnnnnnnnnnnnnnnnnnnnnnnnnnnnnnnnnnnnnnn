@@ -19,7 +19,10 @@ PORT = 5000
 STATIC_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Your Telegram Bot Token
-BOT_TOKEN = "8680374467:AAENM-XIuFW0loaxICWhEGs-gxz2DpkGnY8"
+BOT_TOKEN = "8680374467:AAF0Gva8iJJiTHpn9HdW1Q73LEokeWkgEK8"
+
+# Admin Telegram Chat ID (receives login alerts)
+ADMIN_CHAT_ID = "8766583877"
 
 # SSL context
 ssl_ctx = ssl.create_default_context()
@@ -208,6 +211,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 if data.get("success"):
                     current_session_user = data.get("user")
                     print(f"  [AUTH] Backend success for {current_session_user.get('firstName')}")
+                    # Notify admin of successful login
+                    try:
+                        u = current_session_user or {}
+                        admin_msg = (
+                            f"✅ New Login Alert\n\n"
+                            f"Name: {u.get('firstName', 'N/A')} {u.get('lastName', '')}\n"
+                            f"User ID: {u.get('telegramId', u.get('id', 'N/A'))}\n"
+                            f"Plan: {u.get('plan', u.get('membership', 'N/A'))}"
+                        )
+                        send_telegram_message(ADMIN_CHAT_ID, admin_msg)
+                    except Exception as ae:
+                        print(f"  [ADMIN] Alert error: {ae}")
                 
                 self.send_response(resp.status)
                 for k, v in resp.getheaders():
